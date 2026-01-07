@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TA-14 XGBoost - Prediksi Harga Rumah</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">🏠</div>
+        <div class="brand-text">
+          <div class="brand-title">TA-14 • XGBoost Regression</div>
+          <div class="brand-subtitle">Prediksi Harga Rumah</div>
+        </div>
+      </div>
+      <div class="badge">
+        <span class="dot"></span>
+        Model: <strong>XGBoost Tuned</strong>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- KIRI: Info -->
+      <section class="panel panel-info">
+        <h2>About Dataset</h2>
+        <p class="muted">
+          Dataset berisi catatan penjualan properti. Prediksi harga rumah penting karena harga properti
+          dapat mencerminkan kondisi pasar dan kesehatan ekonomi. Model <strong>XGBoost</strong> mempelajari
+          hubungan karakteristik fisik rumah dengan harga jualnya.
+        </p>
+
+        <div class="divider"></div>
+
+        <h3>Petunjuk Pengisian</h3>
+        <ul class="feature-list">
+          <li><span>Bedrooms</span><em>Jumlah kamar tidur</em></li>
+          <li><span>Bathrooms</span><em>Jumlah kamar mandi</em></li>
+          <li><span>Sqft Living</span><em>Luas bangunan utama (sqft)</em></li>
+          <li><span>Sqft Lot</span><em>Luas tanah (sqft)</em></li>
+          <li><span>Floors</span><em>Jumlah lantai (mis. 1 / 1.5 / 2)</em></li>
+          <li><span>Waterfront</span><em>0 = tidak, 1 = ya</em></li>
+          <li><span>View</span><em>Kualitas pemandangan (0–4)</em></li>
+          <li><span>Condition</span><em>Kondisi rumah (1–5)</em></li>
+          <li><span>Sqft Above</span><em>Luas di atas tanah</em></li>
+          <li><span>Sqft Basement</span><em>Luas basement</em></li>
+          <li><span>Year Built</span><em>Tahun dibangun</em></li>
+          <li><span>Year Renovated</span><em>0 jika tidak pernah renovasi</em></li>
+        </ul>
+
+        <div class="note">
+          <div class="note-title">Catatan</div>
+          <div class="note-text">
+            Isi semua field dengan angka. Jika tidak ada renovasi, gunakan <strong>0</strong> pada Year Renovated.
+          </div>
+        </div>
+      </section>
+
+      <!-- KANAN: Form + Result -->
+      <section class="panel panel-form">
+        <div class="panel-head">
+          <h2>Input Fitur Rumah</h2>
+          <p class="muted">Masukkan data rumah, lalu klik <strong>Prediksi Harga</strong>.</p>
+        </div>
+
+        <form method="POST" class="form">
+          <div class="grid">
+
+            <div class="field">
+              <label>Bedrooms</label>
+              <input type="number" step="1" name="bedrooms" value="{{ values.bedrooms }}" placeholder="3" required>
+            </div>
+
+            <div class="field">
+              <label>Bathrooms</label>
+              <input type="number" step="0.25" name="bathrooms" value="{{ values.bathrooms }}" placeholder="2.5" required>
+            </div>
+
+            <div class="field">
+              <label>Sqft Living</label>
+              <input type="number" step="1" name="sqft_living" value="{{ values.sqft_living }}" placeholder="2000" required>
+            </div>
+
+            <div class="field">
+              <label>Sqft Lot</label>
+              <input type="number" step="1" name="sqft_lot" value="{{ values.sqft_lot }}" placeholder="8000" required>
+            </div>
+
+            <div class="field">
+              <label>Floors</label>
+              <input type="number" step="0.5" name="floors" value="{{ values.floors }}" placeholder="1.5" required>
+            </div>
+
+            <div class="field">
+              <label>Waterfront (0/1)</label>
+              <input type="number" step="1" min="0" max="1" name="waterfront" value="{{ values.waterfront }}" placeholder="0" required>
+            </div>
+
+            <div class="field">
+              <label>View (0–4)</label>
+              <input type="number" step="1" min="0" max="4" name="view" value="{{ values.view }}" placeholder="0" required>
+            </div>
+
+            <div class="field">
+              <label>Condition (1–5)</label>
+              <input type="number" step="1" min="1" max="5" name="condition" value="{{ values.condition }}" placeholder="3" required>
+            </div>
+
+            <div class="field">
+              <label>Sqft Above</label>
+              <input type="number" step="1" name="sqft_above" value="{{ values.sqft_above }}" placeholder="1500" required>
+            </div>
+
+            <div class="field">
+              <label>Sqft Basement</label>
+              <input type="number" step="1" name="sqft_basement" value="{{ values.sqft_basement }}" placeholder="500" required>
+            </div>
+
+            <div class="field">
+              <label>Year Built</label>
+              <input type="number" step="1" name="yr_built" value="{{ values.yr_built }}" placeholder="1980" required>
+            </div>
+
+            <div class="field">
+              <label>Year Renovated</label>
+              <input type="number" step="1" name="yr_renovated" value="{{ values.yr_renovated }}" placeholder="0" required>
+            </div>
+
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn-primary">Prediksi Harga</button>
+            <a class="btn-secondary" href="/">Reset</a>
+          </div>
+        </form>
+
+        {% if error %}
+          <div class="alert alert-error">
+            <div class="alert-title">Input Error</div>
+            <div class="alert-text">{{ error }}</div>
+          </div>
+        {% endif %}
+
+        {% if prediction is not none %}
+          <div class="result">
+            <div class="result-head">
+              <div>
+                <div class="result-title">Hasil Prediksi</div>
+                <div class="muted">Estimasi harga berdasarkan fitur yang kamu masukkan.</div>
+              </div>
+              <div class="pill">USD</div>
+            </div>
+
+            <div class="price">
+              ${{ "{:,.2f}".format(prediction) }}
+            </div>
+
+            <div class="result-foot">
+              <span class="muted">Tips: Ubah <strong>sqft_living</strong> atau <strong>bathrooms</strong> untuk melihat pengaruhnya.</span>
+            </div>
+          </div>
+        {% endif %}
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div>
+        © TA-14 XGBoost — <strong>Roy Bakti</strong> • IF-5B
+      </div>
+      <div class="muted">
+        Aplikasi prediksi harga rumah berbasis machine learning.
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
